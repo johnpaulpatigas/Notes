@@ -1,11 +1,12 @@
 import {
+  Archive,
   Check,
   ChevronRight,
   LayoutGrid,
   List,
   Moon,
 } from "lucide-react-native";
-import React from "react";
+import React, { useState } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -16,9 +17,11 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "../context/ThemeContext";
+import { ArchivedNotesScreen } from "./ArchivedNotesScreen";
 
 export function SettingsScreen() {
   const { isDark, toggleTheme, layout, setLayout } = useTheme();
+  const [archiveVisible, setArchiveVisible] = useState(false);
 
   const SettingItem = ({
     icon: Icon,
@@ -120,6 +123,27 @@ export function SettingsScreen() {
             <SettingItem icon={Moon} title="Dark Mode" type="switch" />
           </View>
         </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Data & Storage</Text>
+          <View
+            style={[
+              styles.sectionCard,
+              isDark && { backgroundColor: "#1C1C1E", borderColor: "#3A3A3C" },
+            ]}
+          >
+            <SettingItem
+              icon={Archive}
+              title="Archived Notes"
+              onPress={() => setArchiveVisible(true)}
+            />
+          </View>
+        </View>
+
+        <ArchivedNotesScreen
+          visible={archiveVisible}
+          onClose={() => setArchiveVisible(false)}
+        />
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Layout</Text>

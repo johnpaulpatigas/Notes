@@ -1,4 +1,6 @@
+import { useFocusEffect } from "@react-navigation/native";
 import {
+  Archive,
   MoreVertical,
   NotebookPen,
   Pin,
@@ -7,7 +9,7 @@ import {
   Trash2,
   X,
 } from "lucide-react-native";
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
   FlatList,
   Modal,
@@ -32,7 +34,22 @@ export function NotesScreen() {
   const [content, setContent] = useState("");
   const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
   const [selectedNotePinned, setSelectedNotePinned] = useState(false);
-  const { notes, addNote, updateNote, deleteNote, togglePin } = useNotes();
+  const [selectedNoteArchived, setSelectedNoteArchived] = useState(false);
+  const {
+    notes,
+    addNote,
+    updateNote,
+    deleteNote,
+    togglePin,
+    toggleArchive,
+    fetchNotes,
+  } = useNotes();
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchNotes(false);
+    }, [fetchNotes]),
+  );
 
   const handleSave = () => {
     if (title.trim() || content.trim()) {
@@ -65,17 +82,27 @@ export function NotesScreen() {
     }
   };
 
+  const handleToggleArchive = () => {
+    if (selectedNoteId !== null) {
+      toggleArchive(selectedNoteId, selectedNoteArchived);
+      setMenuVisible(false);
+      closeModal();
+    }
+  };
+
   const openModal = (note?: any) => {
     if (note) {
       setSelectedNoteId(note.id);
       setTitle(note.title);
       setContent(note.content);
       setSelectedNotePinned(!!note.is_pinned);
+      setSelectedNoteArchived(!!note.is_archived);
     } else {
       setSelectedNoteId(null);
       setTitle("");
       setContent("");
       setSelectedNotePinned(false);
+      setSelectedNoteArchived(false);
     }
     setModalVisible(true);
   };
@@ -86,6 +113,7 @@ export function NotesScreen() {
     setTitle("");
     setContent("");
     setSelectedNotePinned(false);
+    setSelectedNoteArchived(false);
   };
 
   const renderEmptyState = () => (
@@ -304,22 +332,42 @@ export function NotesScreen() {
                   },
                 ]}
               >
+                {!selectedNoteArchived && (
+                  <TouchableOpacity
+                    style={[styles.menuItem, styles.menuItemBorder]}
+                    onPress={handleTogglePin}
+                  >
+                    {selectedNotePinned ? (
+                      <PinOff
+                        color={isDark ? "#FFFFFF" : "#1A1A1A"}
+                        size={20}
+                      />
+                    ) : (
+                      <Pin color={isDark ? "#FFFFFF" : "#1A1A1A"} size={20} />
+                    )}
+                    <Text
+                      style={[
+                        styles.menuItemText,
+                        isDark && { color: "#FFFFFF" },
+                      ]}
+                    >
+                      {selectedNotePinned ? "Unpin Note" : "Pin Note"}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+
                 <TouchableOpacity
                   style={[styles.menuItem, styles.menuItemBorder]}
-                  onPress={handleTogglePin}
+                  onPress={handleToggleArchive}
                 >
-                  {selectedNotePinned ? (
-                    <PinOff color={isDark ? "#FFFFFF" : "#1A1A1A"} size={20} />
-                  ) : (
-                    <Pin color={isDark ? "#FFFFFF" : "#1A1A1A"} size={20} />
-                  )}
+                  <Archive color={isDark ? "#FFFFFF" : "#1A1A1A"} size={20} />
                   <Text
                     style={[
                       styles.menuItemText,
                       isDark && { color: "#FFFFFF" },
                     ]}
                   >
-                    {selectedNotePinned ? "Unpin Note" : "Pin Note"}
+                    {selectedNoteArchived ? "Unarchive Note" : "Archive Note"}
                   </Text>
                 </TouchableOpacity>
 

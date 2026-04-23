@@ -1,24 +1,31 @@
 import { useSQLiteContext } from "expo-sqlite";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Note } from "../db/database";
 
 export function useNotes() {
   const db = useSQLiteContext();
   const [notes, setNotes] = useState<Note[]>([]);
+  const [isShowingArchived, setIsShowingArchived] = useState(false);
 
-  const fetchNotes = async () => {
-    const result = await db.getAllAsync<Note>(
-      "SELECT * FROM notes ORDER BY is_pinned DESC, updated_at DESC",
-    );
-    setNotes(result);
-  };
+  const fetchNotes = useCallback(
+    async (showArchived = isShowingArchived) => {
+      setIsShowingArchived(showArchived);
+      const query = showArchived
+        ? "SELECT * FROM notes WHERE is_archived = 1 ORDER BY updated_at DESC"
+        : "SELECT * FROM notes WHERE is_archived = 0 ORDER BY is_pinned DESC, updated_at DESC";
+
+      const result = await db.getAllAsync<Note>(query);
+      setNotes(result);
+    },
+    [db, isShowingArchived],
+  );
 
   const addNote = async (title: string, content: string) => {
     await db.runAsync("INSERT INTO notes (title, content) VALUES (?, ?)", [
       title,
       content,
     ]);
-    await fetchNotes();
+    await fetchNotes(false);
   };
 
   const togglePin = async (id: number, currentPinned: boolean) => {
@@ -26,6 +33,14 @@ export function useNotes() {
       currentPinned ? 0 : 1,
       id,
     ]);
+    await fetchNotes();
+  };
+
+  const toggleArchive = async (id: number, currentArchived: boolean) => {
+    await db.runAsync(
+      "UPDATE notes SET is_archived = ?, is_pinned = 0 WHERE id = ?",
+      [currentArchived ? 0 : 1, id],
+    );
     await fetchNotes();
   };
 
@@ -43,8 +58,16 @@ export function useNotes() {
   };
 
   useEffect(() => {
-    fetchNotes();
+    fetchNotes(false);
   }, []);
 
-  return { notes, addNote, updateNote, deleteNote, togglePin, fetchNotes };
+  return {
+    notes,
+    addNote,
+    updateNote,
+    deleteNote,
+    togglePin,
+    toggleArchive,
+    fetchNotes,
+  };
 }
