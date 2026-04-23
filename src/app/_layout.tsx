@@ -7,7 +7,12 @@ import {
 } from "@expo-google-fonts/inter";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { useEffect } from "react";
+import { SQLiteProvider } from "expo-sqlite";
+import { Suspense, useEffect } from "react";
+import { ActivityIndicator, View } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { ThemeProvider } from "../context/ThemeContext";
+import { dbName, migrateDbIfNeeded } from "../db/database";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -28,8 +33,32 @@ export default function RootLayout() {
   if (!loaded && !error) return null;
 
   return (
-    <Stack>
-      <Stack.Screen name="index" options={{ headerShown: false }} />
-    </Stack>
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <Suspense
+          fallback={
+            <View
+              style={{
+                flex: 1,
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
+              <ActivityIndicator size="large" color="#1A1A1A" />
+            </View>
+          }
+        >
+          <SQLiteProvider
+            databaseName={dbName}
+            onInit={migrateDbIfNeeded}
+            useSuspense
+          >
+            <Stack>
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            </Stack>
+          </SQLiteProvider>
+        </Suspense>
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }

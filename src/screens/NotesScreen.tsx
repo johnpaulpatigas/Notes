@@ -12,9 +12,11 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme } from "../context/ThemeContext";
 import { useNotes } from "../hooks/useNotes";
 
 export function NotesScreen() {
+  const { isDark } = useTheme();
   const [modalVisible, setModalVisible] = useState(false);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -61,9 +63,15 @@ export function NotesScreen() {
 
   const renderEmptyState = () => (
     <View style={styles.emptyContainer}>
-      <NotebookPen size={64} color="#ccc" strokeWidth={1.5} />
-      <Text style={styles.emptyText}>No notes yet</Text>
-      <Text style={styles.emptySubtext}>
+      <NotebookPen
+        size={64}
+        color={isDark ? "#3A3A3C" : "#ccc"}
+        strokeWidth={1.5}
+      />
+      <Text style={[styles.emptyText, isDark && { color: "#8E8E93" }]}>
+        No notes yet
+      </Text>
+      <Text style={[styles.emptySubtext, isDark && { color: "#48484A" }]}>
         Tap the + button to create your first note.
       </Text>
     </View>
@@ -72,22 +80,33 @@ export function NotesScreen() {
   const renderNote = (item: any) => (
     <TouchableOpacity
       key={item.id}
-      style={styles.noteCard}
+      style={[
+        styles.noteCard,
+        isDark && { backgroundColor: "#1C1C1E", borderColor: "#3A3A3C" },
+      ]}
       activeOpacity={0.7}
       onPress={() => openModal(item)}
     >
       <View style={styles.noteContentWrapper}>
         {item.title ? (
-          <Text style={styles.noteTitle} numberOfLines={2}>
+          <Text
+            style={[styles.noteTitle, isDark && { color: "#FFFFFF" }]}
+            numberOfLines={2}
+          >
             {item.title}
           </Text>
         ) : null}
-        <Text style={styles.noteContent} numberOfLines={8}>
+        <Text
+          style={[styles.noteContent, isDark && { color: "#E5E5EA" }]}
+          numberOfLines={8}
+        >
           {item.content || "No content"}
         </Text>
       </View>
-      <View style={styles.noteFooter}>
-        <Text style={styles.noteDate}>
+      <View
+        style={[styles.noteFooter, isDark && { borderTopColor: "#3A3A3C" }]}
+      >
+        <Text style={[styles.noteDate, isDark && { color: "#8E8E93" }]}>
           {new Date(item.updated_at).toLocaleDateString(undefined, {
             month: "short",
             day: "numeric",
@@ -101,11 +120,17 @@ export function NotesScreen() {
   const rightColumn = notes.filter((_, i) => i % 2 !== 0);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
+    <SafeAreaView
+      style={[styles.container, isDark && { backgroundColor: "#000000" }]}
+    >
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
       <View style={styles.headerContainer}>
-        <Text style={styles.headerTitle}>My Notes</Text>
-        <Text style={styles.headerSubtitle}>{notes.length} notes</Text>
+        <Text style={[styles.headerTitle, isDark && { color: "#FFFFFF" }]}>
+          My Notes
+        </Text>
+        <Text style={[styles.headerSubtitle, isDark && { color: "#8E8E93" }]}>
+          {notes.length} notes
+        </Text>
       </View>
 
       {notes.length === 0 ? (
@@ -130,11 +155,11 @@ export function NotesScreen() {
       )}
 
       <TouchableOpacity
-        style={styles.fab}
+        style={[styles.fab, isDark && { backgroundColor: "#FFFFFF" }]}
         activeOpacity={0.8}
         onPress={() => openModal()}
       >
-        <Plus color="white" size={32} />
+        <Plus color={isDark ? "#000000" : "white"} size={32} />
       </TouchableOpacity>
 
       <Modal
@@ -143,14 +168,24 @@ export function NotesScreen() {
         presentationStyle="pageSheet"
         onRequestClose={closeModal}
       >
-        <SafeAreaView style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
+        <SafeAreaView
+          style={[
+            styles.modalContainer,
+            isDark && { backgroundColor: "#1C1C1E" },
+          ]}
+        >
+          <View
+            style={[
+              styles.modalHeader,
+              isDark && { borderBottomColor: "#3A3A3C" },
+            ]}
+          >
             <View style={styles.modalHeaderLeft}>
               <TouchableOpacity
                 onPress={closeModal}
                 style={styles.modalCloseBtn}
               >
-                <X color="#333" size={24} />
+                <X color={isDark ? "#FFFFFF" : "#333"} size={24} />
               </TouchableOpacity>
               {selectedNoteId !== null && (
                 <TouchableOpacity
@@ -165,26 +200,35 @@ export function NotesScreen() {
               onPress={handleSave}
               style={[
                 styles.saveBtn,
-                !title.trim() && !content.trim() && styles.saveBtnDisabled,
+                isDark && { backgroundColor: "#FFFFFF" },
+                !title.trim() &&
+                  !content.trim() &&
+                  (isDark
+                    ? { backgroundColor: "#3A3A3C" }
+                    : styles.saveBtnDisabled),
               ]}
               disabled={!title.trim() && !content.trim()}
             >
-              <Text style={styles.saveBtnText}>Save</Text>
+              <Text
+                style={[styles.saveBtnText, isDark && { color: "#000000" }]}
+              >
+                Save
+              </Text>
             </TouchableOpacity>
           </View>
 
           <TextInput
             placeholder="Title"
-            placeholderTextColor="#999"
-            style={styles.titleInput}
+            placeholderTextColor={isDark ? "#48484A" : "#999"}
+            style={[styles.titleInput, isDark && { color: "#FFFFFF" }]}
             value={title}
             onChangeText={setTitle}
             autoFocus
           />
           <TextInput
             placeholder="Start typing your thoughts..."
-            placeholderTextColor="#BBB"
-            style={styles.contentInput}
+            placeholderTextColor={isDark ? "#3A3A3C" : "#BBB"}
+            style={[styles.contentInput, isDark && { color: "#E5E5EA" }]}
             multiline
             value={content}
             onChangeText={setContent}
