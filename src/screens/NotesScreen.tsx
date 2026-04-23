@@ -1,4 +1,10 @@
-import { NotebookPen, Plus, Trash2, X } from "lucide-react-native";
+import {
+  MoreVertical,
+  NotebookPen,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react-native";
 import React, { useState } from "react";
 import {
   FlatList,
@@ -16,8 +22,10 @@ import { useTheme } from "../context/ThemeContext";
 import { useNotes } from "../hooks/useNotes";
 
 export function NotesScreen() {
-  const { isDark } = useTheme();
+  const { isDark, layout } = useTheme();
   const [modalVisible, setModalVisible] = useState(false);
+  const [menuVisible, setMenuVisible] = useState(false);
+  const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
@@ -35,8 +43,13 @@ export function NotesScreen() {
   };
 
   const handleDelete = () => {
+    setDeleteConfirmVisible(true);
+  };
+
+  const confirmDelete = () => {
     if (selectedNoteId !== null) {
       deleteNote(selectedNoteId);
+      setDeleteConfirmVisible(false);
       closeModal();
     }
   };
@@ -140,14 +153,24 @@ export function NotesScreen() {
       ) : (
         <View style={{ flex: 1 }}>
           <FlatList
-            data={[1]}
-            keyExtractor={() => "masonry-root"}
-            renderItem={() => (
-              <View style={styles.masonryContainer}>
-                <View style={styles.column}>{leftColumn.map(renderNote)}</View>
-                <View style={styles.column}>{rightColumn.map(renderNote)}</View>
-              </View>
-            )}
+            data={(layout === "grid" ? [1] : notes) as any}
+            keyExtractor={(item, index) =>
+              layout === "grid" ? "masonry-root" : (item as any).id.toString()
+            }
+            renderItem={({ item }) =>
+              layout === "grid" ? (
+                <View style={styles.masonryContainer}>
+                  <View style={styles.column}>
+                    {leftColumn.map(renderNote)}
+                  </View>
+                  <View style={styles.column}>
+                    {rightColumn.map(renderNote)}
+                  </View>
+                </View>
+              ) : (
+                renderNote(item)
+              )
+            }
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
           />
@@ -187,34 +210,37 @@ export function NotesScreen() {
               >
                 <X color={isDark ? "#FFFFFF" : "#333"} size={24} />
               </TouchableOpacity>
+            </View>
+
+            <View style={styles.modalHeaderRight}>
               {selectedNoteId !== null && (
                 <TouchableOpacity
-                  onPress={handleDelete}
-                  style={styles.modalDeleteBtn}
+                  onPress={() => setMenuVisible(true)}
+                  style={styles.moreBtn}
                 >
-                  <Trash2 color="#FF3B30" size={22} />
+                  <MoreVertical color={isDark ? "#FFFFFF" : "#333"} size={22} />
                 </TouchableOpacity>
               )}
-            </View>
-            <TouchableOpacity
-              onPress={handleSave}
-              style={[
-                styles.saveBtn,
-                isDark && { backgroundColor: "#FFFFFF" },
-                !title.trim() &&
-                  !content.trim() &&
-                  (isDark
-                    ? { backgroundColor: "#3A3A3C" }
-                    : styles.saveBtnDisabled),
-              ]}
-              disabled={!title.trim() && !content.trim()}
-            >
-              <Text
-                style={[styles.saveBtnText, isDark && { color: "#000000" }]}
+              <TouchableOpacity
+                onPress={handleSave}
+                style={[
+                  styles.saveBtn,
+                  isDark && { backgroundColor: "#FFFFFF" },
+                  !title.trim() &&
+                    !content.trim() &&
+                    (isDark
+                      ? { backgroundColor: "#3A3A3C" }
+                      : styles.saveBtnDisabled),
+                ]}
+                disabled={!title.trim() && !content.trim()}
               >
-                Save
-              </Text>
-            </TouchableOpacity>
+                <Text
+                  style={[styles.saveBtnText, isDark && { color: "#000000" }]}
+                >
+                  Save
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
 
           <TextInput
@@ -234,6 +260,102 @@ export function NotesScreen() {
             onChangeText={setContent}
             textAlignVertical="top"
           />
+
+          <Modal
+            visible={menuVisible}
+            transparent
+            animationType="fade"
+            onRequestClose={() => setMenuVisible(false)}
+          >
+            <TouchableOpacity
+              style={styles.menuOverlay}
+              activeOpacity={1}
+              onPress={() => setMenuVisible(false)}
+            >
+              <View
+                style={[
+                  styles.menuContainer,
+                  isDark && {
+                    backgroundColor: "#1C1C1E",
+                    borderColor: "#3A3A3C",
+                  },
+                ]}
+              >
+                <TouchableOpacity
+                  style={styles.menuItem}
+                  onPress={() => {
+                    setMenuVisible(false);
+                    handleDelete();
+                  }}
+                >
+                  <Trash2 color="#FF3B30" size={20} />
+                  <Text style={styles.menuItemTextDanger}>Delete Note</Text>
+                </TouchableOpacity>
+              </View>
+            </TouchableOpacity>
+          </Modal>
+          <Modal
+            visible={deleteConfirmVisible}
+            transparent
+            animationType="slide"
+            onRequestClose={() => setDeleteConfirmVisible(false)}
+          >
+            <TouchableOpacity
+              style={styles.menuOverlay}
+              activeOpacity={1}
+              onPress={() => setDeleteConfirmVisible(false)}
+            >
+              <View style={styles.confirmContainer}>
+                <View
+                  style={[
+                    styles.menuContainer,
+                    isDark && {
+                      backgroundColor: "#1C1C1E",
+                      borderColor: "#3A3A3C",
+                    },
+                  ]}
+                >
+                  <View style={styles.confirmHeader}>
+                    <Text
+                      style={[
+                        styles.confirmTitle,
+                        isDark && { color: "#8E8E93" },
+                      ]}
+                    >
+                      Are you sure you want to delete this note?
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    style={[styles.menuItem, styles.confirmDeleteBtn]}
+                    onPress={confirmDelete}
+                  >
+                    <Text
+                      style={[styles.menuItemTextDanger, { marginLeft: 0 }]}
+                    >
+                      Delete Note
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                <TouchableOpacity
+                  style={[
+                    styles.cancelBtn,
+                    isDark && { backgroundColor: "#1C1C1E" },
+                  ]}
+                  onPress={() => setDeleteConfirmVisible(false)}
+                >
+                  <Text
+                    style={[
+                      styles.cancelBtnText,
+                      isDark && { color: "#FFFFFF" },
+                    ]}
+                  >
+                    Cancel
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </TouchableOpacity>
+          </Modal>
         </SafeAreaView>
       </Modal>
     </SafeAreaView>
@@ -395,6 +517,71 @@ const styles = StyleSheet.create({
     color: "white",
     fontSize: 14,
     fontFamily: "Inter-SemiBold",
+  },
+  modalHeaderRight: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  moreBtn: {
+    padding: 8,
+    marginRight: 10,
+  },
+  menuOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "flex-end",
+    paddingBottom: Platform.OS === "ios" ? 40 : 20,
+    paddingHorizontal: 20,
+  },
+  menuContainer: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 20,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.05)",
+  },
+  menuItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 20,
+    backgroundColor: "transparent",
+  },
+  menuItemTextDanger: {
+    color: "#FF3B30",
+    fontSize: 17,
+    fontFamily: "Inter-SemiBold",
+    marginLeft: 12,
+  },
+  confirmContainer: {
+    width: "100%",
+  },
+  confirmHeader: {
+    padding: 16,
+    alignItems: "center",
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "rgba(0,0,0,0.05)",
+  },
+  confirmTitle: {
+    fontSize: 13,
+    color: "#8E8E93",
+    textAlign: "center",
+    fontFamily: "Inter-Medium",
+  },
+  confirmDeleteBtn: {
+    justifyContent: "center",
+    paddingVertical: 18,
+  },
+  cancelBtn: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 14,
+    paddingVertical: 16,
+    alignItems: "center",
+    marginTop: 8,
+  },
+  cancelBtnText: {
+    fontSize: 17,
+    fontFamily: "Inter-SemiBold",
+    color: "#1A1A1A",
   },
   titleInput: {
     fontSize: 26,

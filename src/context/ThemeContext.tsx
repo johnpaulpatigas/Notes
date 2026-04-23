@@ -3,11 +3,14 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { useColorScheme } from "react-native";
 
 type Theme = "light" | "dark";
+type Layout = "grid" | "list";
 
 interface ThemeContextType {
   theme: Theme;
   isDark: boolean;
   toggleTheme: () => void;
+  layout: Layout;
+  setLayout: (layout: Layout) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -19,23 +22,27 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>(
     systemColorScheme === "dark" ? "dark" : "light",
   );
+  const [layout, setLayoutState] = useState<Layout>("grid");
 
   useEffect(() => {
-    const loadTheme = async () => {
+    const loadSettings = async () => {
       try {
         const fileInfo = await FileSystem.getInfoAsync(THEME_FILE_PATH);
         if (fileInfo.exists) {
           const content = await FileSystem.readAsStringAsync(THEME_FILE_PATH);
-          const { savedTheme } = JSON.parse(content);
+          const { savedTheme, savedLayout } = JSON.parse(content);
           if (savedTheme) {
             setTheme(savedTheme as Theme);
           }
+          if (savedLayout) {
+            setLayoutState(savedLayout as Layout);
+          }
         }
       } catch (error) {
-        console.log("Using default theme");
+        console.log("Using default settings");
       }
     };
-    loadTheme();
+    loadSettings();
   }, []);
 
   const toggleTheme = async () => {
@@ -44,17 +51,31 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     try {
       await FileSystem.writeAsStringAsync(
         THEME_FILE_PATH,
-        JSON.stringify({ savedTheme: newTheme }),
+        JSON.stringify({ savedTheme: newTheme, savedLayout: layout }),
       );
     } catch (error) {
       console.error("Failed to save theme:", error);
     }
   };
 
+  const setLayout = async (newLayout: Layout) => {
+    setLayoutState(newLayout);
+    try {
+      await FileSystem.writeAsStringAsync(
+        THEME_FILE_PATH,
+        JSON.stringify({ savedTheme: theme, savedLayout: newLayout }),
+      );
+    } catch (error) {
+      console.error("Failed to save layout:", error);
+    }
+  };
+
   const isDark = theme === "dark";
 
   return (
-    <ThemeContext.Provider value={{ theme, isDark, toggleTheme }}>
+    <ThemeContext.Provider
+      value={{ theme, isDark, toggleTheme, layout, setLayout }}
+    >
       {children}
     </ThemeContext.Provider>
   );
