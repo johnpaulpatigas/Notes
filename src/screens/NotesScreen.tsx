@@ -1,6 +1,8 @@
 import {
   MoreVertical,
   NotebookPen,
+  Pin,
+  PinOff,
   Plus,
   Trash2,
   X,
@@ -29,7 +31,8 @@ export function NotesScreen() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
-  const { notes, addNote, updateNote, deleteNote } = useNotes();
+  const [selectedNotePinned, setSelectedNotePinned] = useState(false);
+  const { notes, addNote, updateNote, deleteNote, togglePin } = useNotes();
 
   const handleSave = () => {
     if (title.trim() || content.trim()) {
@@ -54,15 +57,25 @@ export function NotesScreen() {
     }
   };
 
+  const handleTogglePin = () => {
+    if (selectedNoteId !== null) {
+      togglePin(selectedNoteId, selectedNotePinned);
+      setSelectedNotePinned(!selectedNotePinned);
+      setMenuVisible(false);
+    }
+  };
+
   const openModal = (note?: any) => {
     if (note) {
       setSelectedNoteId(note.id);
       setTitle(note.title);
       setContent(note.content);
+      setSelectedNotePinned(!!note.is_pinned);
     } else {
       setSelectedNoteId(null);
       setTitle("");
       setContent("");
+      setSelectedNotePinned(false);
     }
     setModalVisible(true);
   };
@@ -72,6 +85,7 @@ export function NotesScreen() {
     setSelectedNoteId(null);
     setTitle("");
     setContent("");
+    setSelectedNotePinned(false);
   };
 
   const renderEmptyState = () => (
@@ -101,14 +115,23 @@ export function NotesScreen() {
       onPress={() => openModal(item)}
     >
       <View style={styles.noteContentWrapper}>
-        {item.title ? (
-          <Text
-            style={[styles.noteTitle, isDark && { color: "#FFFFFF" }]}
-            numberOfLines={2}
-          >
-            {item.title}
-          </Text>
-        ) : null}
+        <View style={styles.noteHeaderRow}>
+          {item.title ? (
+            <Text
+              style={[styles.noteTitle, isDark && { color: "#FFFFFF" }]}
+              numberOfLines={2}
+            >
+              {item.title}
+            </Text>
+          ) : null}
+          {item.is_pinned ? (
+            <Pin
+              size={14}
+              color={isDark ? "#FFFFFF" : "#1A1A1A"}
+              style={styles.pinIcon}
+            />
+          ) : null}
+        </View>
         <Text
           style={[styles.noteContent, isDark && { color: "#E5E5EA" }]}
           numberOfLines={8}
@@ -282,6 +305,25 @@ export function NotesScreen() {
                 ]}
               >
                 <TouchableOpacity
+                  style={[styles.menuItem, styles.menuItemBorder]}
+                  onPress={handleTogglePin}
+                >
+                  {selectedNotePinned ? (
+                    <PinOff color={isDark ? "#FFFFFF" : "#1A1A1A"} size={20} />
+                  ) : (
+                    <Pin color={isDark ? "#FFFFFF" : "#1A1A1A"} size={20} />
+                  )}
+                  <Text
+                    style={[
+                      styles.menuItemText,
+                      isDark && { color: "#FFFFFF" },
+                    ]}
+                  >
+                    {selectedNotePinned ? "Unpin Note" : "Pin Note"}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
                   style={styles.menuItem}
                   onPress={() => {
                     setMenuVisible(false);
@@ -416,11 +458,21 @@ const styles = StyleSheet.create({
   noteContentWrapper: {
     marginBottom: 12,
   },
+  noteHeaderRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+  },
+  pinIcon: {
+    marginTop: 4,
+    marginLeft: 8,
+  },
   noteTitle: {
     fontSize: 17,
     fontFamily: "Inter-Bold",
     color: "#1A1A1A",
     marginBottom: 6,
+    flex: 1,
   },
   noteContent: {
     fontSize: 14,
@@ -545,6 +597,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 20,
     backgroundColor: "transparent",
+  },
+  menuItemBorder: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "rgba(0,0,0,0.05)",
+  },
+  menuItemText: {
+    fontSize: 17,
+    fontFamily: "Inter-Medium",
+    color: "#1A1A1A",
+    marginLeft: 12,
   },
   menuItemTextDanger: {
     color: "#FF3B30",

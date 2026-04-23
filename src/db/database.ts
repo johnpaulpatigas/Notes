@@ -6,6 +6,7 @@ export interface Note {
   id: number;
   title: string;
   content: string;
+  is_pinned: number;
   updated_at: string;
 }
 
@@ -16,7 +17,17 @@ export async function migrateDbIfNeeded(db: SQLite.SQLiteDatabase) {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       title TEXT NOT NULL,
       content TEXT NOT NULL,
+      is_pinned INTEGER DEFAULT 0,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
   `);
+
+  const tableInfo = (await db.getAllAsync("PRAGMA table_info(notes)")) as any[];
+  const hasIsPinned = tableInfo.some((column) => column.name === "is_pinned");
+
+  if (!hasIsPinned) {
+    await db.execAsync(
+      "ALTER TABLE notes ADD COLUMN is_pinned INTEGER DEFAULT 0;",
+    );
+  }
 }

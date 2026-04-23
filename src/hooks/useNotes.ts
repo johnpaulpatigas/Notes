@@ -8,7 +8,7 @@ export function useNotes() {
 
   const fetchNotes = async () => {
     const result = await db.getAllAsync<Note>(
-      "SELECT * FROM notes ORDER BY updated_at DESC",
+      "SELECT * FROM notes ORDER BY is_pinned DESC, updated_at DESC",
     );
     setNotes(result);
   };
@@ -17,6 +17,14 @@ export function useNotes() {
     await db.runAsync("INSERT INTO notes (title, content) VALUES (?, ?)", [
       title,
       content,
+    ]);
+    await fetchNotes();
+  };
+
+  const togglePin = async (id: number, currentPinned: boolean) => {
+    await db.runAsync("UPDATE notes SET is_pinned = ? WHERE id = ?", [
+      currentPinned ? 0 : 1,
+      id,
     ]);
     await fetchNotes();
   };
@@ -38,5 +46,5 @@ export function useNotes() {
     fetchNotes();
   }, []);
 
-  return { notes, addNote, updateNote, deleteNote, fetchNotes };
+  return { notes, addNote, updateNote, deleteNote, togglePin, fetchNotes };
 }
