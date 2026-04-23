@@ -1,17 +1,21 @@
-import { Text, View, StyleSheet } from "react-native";
+import { SQLiteProvider } from "expo-sqlite";
+import { Suspense } from "react";
+import { ActivityIndicator, View } from "react-native";
+import { dbName, migrateDbIfNeeded } from "../db/database";
+import { NotesScreen } from "../screens/NotesScreen";
 
 export default function Index() {
   return (
-    <View style={styles.container}>
-      <Text>Edit src/app/index.tsx to edit this screen.</Text>
+    <View style={{ flex: 1, backgroundColor: "#fff" }}>
+      <Suspense fallback={<ActivityIndicator size="large" />}>
+        <SQLiteProvider
+          databaseName={dbName}
+          onInit={migrateDbIfNeeded}
+          useSuspense
+        >
+          <NotesScreen />
+        </SQLiteProvider>
+      </Suspense>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
