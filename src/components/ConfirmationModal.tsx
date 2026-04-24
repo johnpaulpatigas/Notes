@@ -9,19 +9,23 @@ import {
 } from "react-native";
 import { useTheme } from "../context/ThemeContext";
 
-interface ConfirmDeleteModalProps {
+interface ConfirmationModalProps {
   visible: boolean;
   onClose: () => void;
   onConfirm: () => void;
-  title?: string;
+  title: string;
+  confirmText: string;
+  isDanger?: boolean;
 }
 
-export const ConfirmDeleteModal = ({
+export const ConfirmationModal = ({
   visible,
   onClose,
   onConfirm,
-  title = "Are you sure you want to delete this note?",
-}: ConfirmDeleteModalProps) => {
+  title,
+  confirmText,
+  isDanger = true,
+}: ConfirmationModalProps) => {
   const { isDark } = useTheme();
 
   return (
@@ -54,10 +58,24 @@ export const ConfirmDeleteModal = ({
               </Text>
             </View>
             <TouchableOpacity
-              style={[styles.menuItem, styles.confirmDeleteBtn]}
-              onPress={onConfirm}
+              style={[styles.menuItem, styles.confirmBtn]}
+              onPress={() => {
+                onConfirm();
+                onClose();
+              }}
             >
-              <Text style={styles.menuItemTextDanger}>Delete Note</Text>
+              <Text
+                style={[
+                  styles.confirmBtnText,
+                  isDanger
+                    ? styles.textDanger
+                    : isDark
+                      ? { color: "#FFFFFF" }
+                      : { color: "#1A1A1A" },
+                ]}
+              >
+                {confirmText}
+              </Text>
             </TouchableOpacity>
           </View>
 
@@ -113,14 +131,16 @@ const styles = StyleSheet.create({
     padding: 20,
     backgroundColor: "transparent",
   },
-  confirmDeleteBtn: {
+  confirmBtn: {
     justifyContent: "center",
     paddingVertical: 18,
   },
-  menuItemTextDanger: {
-    color: "#FF3B30",
+  confirmBtnText: {
     fontSize: 17,
     fontFamily: "Inter-SemiBold",
+  },
+  textDanger: {
+    color: "#FF3B30",
   },
   cancelBtn: {
     backgroundColor: "#FFFFFF",

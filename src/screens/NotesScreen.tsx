@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ActionMenuModal } from "../components/ActionMenuModal";
-import { ConfirmDeleteModal } from "../components/ConfirmDeleteModal";
+import { ConfirmationModal } from "../components/ConfirmationModal";
 import { NoteEditorModal } from "../components/NoteEditorModal";
 import { NoteList } from "../components/NoteList";
 import { SearchBar } from "../components/SearchBar";
@@ -246,10 +246,12 @@ export function NotesScreen() {
         menuItems={menuItems}
       />
 
-      <ConfirmDeleteModal
+      <ConfirmationModal
         visible={deleteConfirmVisible}
         onClose={() => setDeleteConfirmVisible(false)}
         onConfirm={confirmDelete}
+        title="Are you sure you want to delete this note?"
+        confirmText="Delete Note"
       />
     </SafeAreaView>
   );

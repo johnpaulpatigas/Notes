@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Alert, StyleSheet, Text, TouchableOpacity } from "react-native";
+import { StyleSheet, Text, TouchableOpacity } from "react-native";
 import { ActionMenuModal } from "../components/ActionMenuModal";
+import { ConfirmationModal } from "../components/ConfirmationModal";
 import { ModalScreenLayout } from "../components/ModalScreenLayout";
 import { NoteList } from "../components/NoteList";
 import { useTheme } from "../context/ThemeContext";
@@ -22,6 +23,9 @@ export function TrashScreen({ visible, onClose }: TrashScreenProps) {
   });
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [menuVisible, setMenuVisible] = useState(false);
+  const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
+  const [emptyTrashConfirmVisible, setEmptyTrashConfirmVisible] =
+    useState(false);
 
   useEffect(() => {
     if (visible) {
@@ -43,38 +47,20 @@ export function TrashScreen({ visible, onClose }: TrashScreenProps) {
 
   const handleDeletePermanently = () => {
     if (selectedNote) {
-      Alert.alert(
-        "Delete Permanently",
-        "This note will be gone forever. This action cannot be undone.",
-        [
-          { text: "Cancel", style: "cancel" },
-          {
-            text: "Delete",
-            style: "destructive",
-            onPress: () => {
-              permanentlyDeleteNote(selectedNote.id);
-              setSelectedNote(null);
-            },
-          },
-        ],
-      );
+      setDeleteConfirmVisible(true);
+    }
+  };
+
+  const confirmDeletePermanently = () => {
+    if (selectedNote) {
+      permanentlyDeleteNote(selectedNote.id);
+      setSelectedNote(null);
     }
   };
 
   const handleEmptyTrash = () => {
     if (deletedNotes.length === 0) return;
-    Alert.alert(
-      "Empty Trash",
-      "All notes in the trash will be permanently deleted. This action cannot be undone.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Empty Trash",
-          style: "destructive",
-          onPress: () => emptyTrash(),
-        },
-      ],
-    );
+    setEmptyTrashConfirmVisible(true);
   };
 
   const menuItems = useNoteMenu({
@@ -117,6 +103,22 @@ export function TrashScreen({ visible, onClose }: TrashScreenProps) {
         visible={menuVisible}
         onClose={() => setMenuVisible(false)}
         menuItems={menuItems}
+      />
+
+      <ConfirmationModal
+        visible={deleteConfirmVisible}
+        onClose={() => setDeleteConfirmVisible(false)}
+        onConfirm={confirmDeletePermanently}
+        title="This note will be gone forever. This action cannot be undone."
+        confirmText="Delete Permanently"
+      />
+
+      <ConfirmationModal
+        visible={emptyTrashConfirmVisible}
+        onClose={() => setEmptyTrashConfirmVisible(false)}
+        onConfirm={emptyTrash}
+        title="All notes in the trash will be permanently deleted. This action cannot be undone."
+        confirmText="Empty Trash"
       />
     </ModalScreenLayout>
   );

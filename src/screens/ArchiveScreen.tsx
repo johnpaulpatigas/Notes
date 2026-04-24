@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
 import { ActionMenuModal } from "../components/ActionMenuModal";
-import { ConfirmDeleteModal } from "../components/ConfirmDeleteModal";
+import { ConfirmationModal } from "../components/ConfirmationModal";
 import { ModalScreenLayout } from "../components/ModalScreenLayout";
 import { NoteList } from "../components/NoteList";
 import { Note } from "../db/database";
@@ -73,11 +73,12 @@ export function ArchiveScreen({ visible, onClose }: ArchiveScreenProps) {
         menuItems={menuItems}
       />
 
-      <ConfirmDeleteModal
+      <ConfirmationModal
         visible={deleteConfirmVisible}
         onClose={() => setDeleteConfirmVisible(false)}
         onConfirm={confirmDelete}
         title="Are you sure you want to delete this note from the archive?"
+        confirmText="Delete Note"
       />
     </ModalScreenLayout>
   );
