@@ -1,5 +1,5 @@
 import { useFocusEffect } from "@react-navigation/native";
-import { Archive, Pin, PinOff, Plus, Trash2 } from "lucide-react-native";
+import { Plus } from "lucide-react-native";
 import React, { useCallback, useRef, useState } from "react";
 import {
   StatusBar,
@@ -10,7 +10,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ActionMenuModal, MenuItem } from "../components/ActionMenuModal";
+import { ActionMenuModal } from "../components/ActionMenuModal";
 import { ConfirmDeleteModal } from "../components/ConfirmDeleteModal";
 import { NoteEditorModal } from "../components/NoteEditorModal";
 import { NoteList } from "../components/NoteList";
@@ -18,6 +18,7 @@ import { SearchBar } from "../components/SearchBar";
 import { useTheme } from "../context/ThemeContext";
 import { Note } from "../db/database";
 import { useNoteActions } from "../hooks/useNoteActions";
+import { useNoteMenu } from "../hooks/useNoteMenu";
 import { useNotesData } from "../hooks/useNotesData";
 
 export function NotesScreen() {
@@ -28,6 +29,7 @@ export function NotesScreen() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
   const [selectedNotePinned, setSelectedNotePinned] = useState(false);
   const [selectedNoteArchived, setSelectedNoteArchived] = useState(false);
@@ -143,6 +145,7 @@ export function NotesScreen() {
 
   const openModal = (note?: Note) => {
     if (note) {
+      setSelectedNote(note);
       setSelectedNoteId(note.id);
       setTitle(note.title);
       setContent(note.content);
@@ -150,6 +153,7 @@ export function NotesScreen() {
       setSelectedNotePinned(!!note.is_pinned);
       setSelectedNoteArchived(!!note.is_archived);
     } else {
+      setSelectedNote(null);
       setSelectedNoteId(null);
       setTitle("");
       setContent("");
@@ -162,6 +166,7 @@ export function NotesScreen() {
 
   const closeModal = () => {
     setModalVisible(false);
+    setSelectedNote(null);
     setSelectedNoteId(null);
     setTitle("");
     setContent("");
@@ -180,28 +185,13 @@ export function NotesScreen() {
   const leftColumn = filteredNotes.filter((_, i) => i % 2 === 0);
   const rightColumn = filteredNotes.filter((_, i) => i % 2 !== 0);
 
-  const menuItems: MenuItem[] = [
-    ...(!selectedNoteArchived
-      ? [
-          {
-            label: selectedNotePinned ? "Unpin Note" : "Pin Note",
-            icon: selectedNotePinned ? PinOff : Pin,
-            onPress: handleTogglePin,
-          },
-        ]
-      : []),
-    {
-      label: selectedNoteArchived ? "Restore from Archive" : "Archive",
-      icon: Archive,
-      onPress: handleToggleArchive,
-    },
-    {
-      label: "Delete Note",
-      icon: Trash2,
-      onPress: () => setDeleteConfirmVisible(true),
-      isDanger: true,
-    },
-  ];
+  const menuItems = useNoteMenu({
+    note: selectedNote,
+    context: "active",
+    onTogglePin: handleTogglePin,
+    onToggleArchive: handleToggleArchive,
+    onDeleteRequest: () => setDeleteConfirmVisible(true),
+  });
 
   return (
     <SafeAreaView

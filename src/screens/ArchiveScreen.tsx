@@ -1,12 +1,12 @@
-import { Trash2, Undo } from "lucide-react-native";
 import React, { useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
-import { ActionMenuModal, MenuItem } from "../components/ActionMenuModal";
+import { ActionMenuModal } from "../components/ActionMenuModal";
 import { ConfirmDeleteModal } from "../components/ConfirmDeleteModal";
 import { ModalScreenLayout } from "../components/ModalScreenLayout";
 import { NoteList } from "../components/NoteList";
 import { Note } from "../db/database";
 import { useNoteActions } from "../hooks/useNoteActions";
+import { useNoteMenu } from "../hooks/useNoteMenu";
 import { useNotesData } from "../hooks/useNotesData";
 
 interface ArchiveScreenProps {
@@ -50,19 +50,12 @@ export function ArchiveScreen({ visible, onClose }: ArchiveScreenProps) {
     }
   };
 
-  const menuItems: MenuItem[] = [
-    {
-      label: "Restore from Archive",
-      icon: Undo,
-      onPress: handleUnarchive,
-    },
-    {
-      label: "Delete Note",
-      icon: Trash2,
-      onPress: () => setDeleteConfirmVisible(true),
-      isDanger: true,
-    },
-  ];
+  const menuItems = useNoteMenu({
+    note: selectedNote,
+    context: "archive",
+    onToggleArchive: handleUnarchive,
+    onDeleteRequest: () => setDeleteConfirmVisible(true),
+  });
 
   return (
     <ModalScreenLayout visible={visible} onClose={onClose} title="Archive">

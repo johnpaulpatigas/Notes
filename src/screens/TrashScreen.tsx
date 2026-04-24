@@ -1,12 +1,12 @@
-import { Trash2, Undo } from "lucide-react-native";
 import React, { useEffect, useState } from "react";
 import { Alert, StyleSheet, Text, TouchableOpacity } from "react-native";
-import { ActionMenuModal, MenuItem } from "../components/ActionMenuModal";
+import { ActionMenuModal } from "../components/ActionMenuModal";
 import { ModalScreenLayout } from "../components/ModalScreenLayout";
 import { NoteList } from "../components/NoteList";
 import { useTheme } from "../context/ThemeContext";
 import { Note } from "../db/database";
 import { useNoteActions } from "../hooks/useNoteActions";
+import { useNoteMenu } from "../hooks/useNoteMenu";
 import { useTrashData } from "../hooks/useTrashData";
 
 interface TrashScreenProps {
@@ -77,19 +77,12 @@ export function TrashScreen({ visible, onClose }: TrashScreenProps) {
     );
   };
 
-  const menuItems: MenuItem[] = [
-    {
-      label: "Restore Note",
-      icon: Undo,
-      onPress: handleRestore,
-    },
-    {
-      label: "Delete Permanently",
-      icon: Trash2,
-      onPress: handleDeletePermanently,
-      isDanger: true,
-    },
-  ];
+  const menuItems = useNoteMenu({
+    note: selectedNote,
+    context: "trash",
+    onRestore: handleRestore,
+    onDeleteRequest: handleDeletePermanently,
+  });
 
   return (
     <ModalScreenLayout
