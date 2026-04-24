@@ -1,19 +1,9 @@
-import { ArrowLeft, Trash2, Undo } from "lucide-react-native";
+import { Trash2, Undo } from "lucide-react-native";
 import React, { useEffect, useState } from "react";
-import {
-  Alert,
-  FlatList,
-  Modal,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Alert, StyleSheet, Text, TouchableOpacity } from "react-native";
 import { ActionMenuModal, MenuItem } from "../components/ActionMenuModal";
-import { EmptyState } from "../components/EmptyState";
-import { NoteCard } from "../components/NoteCard";
-import { useTheme } from "../context/ThemeContext";
+import { ModalScreenLayout } from "../components/ModalScreenLayout";
+import { NoteList } from "../components/NoteList";
 import { Note } from "../db/database";
 import { useNotes } from "../hooks/useNotes";
 
@@ -23,7 +13,6 @@ interface TrashScreenProps {
 }
 
 export function TrashScreen({ visible, onClose }: TrashScreenProps) {
-  const { isDark } = useTheme();
   const {
     deletedNotes,
     fetchDeletedNotes,
@@ -103,87 +92,50 @@ export function TrashScreen({ visible, onClose }: TrashScreenProps) {
   ];
 
   return (
-    <Modal
+    <ModalScreenLayout
       visible={visible}
-      animationType="slide"
-      presentationStyle="fullScreen"
-    >
-      <SafeAreaView
-        style={[styles.container, isDark && { backgroundColor: "#000000" }]}
-      >
-        <View style={styles.header}>
-          <TouchableOpacity onPress={onClose} style={styles.backBtn}>
-            <ArrowLeft size={24} color={isDark ? "#FFFFFF" : "#1A1A1A"} />
-          </TouchableOpacity>
-          <Text style={[styles.headerTitle, isDark && { color: "#FFFFFF" }]}>
-            Trash
-          </Text>
-          <TouchableOpacity
-            onPress={handleEmptyTrash}
-            disabled={deletedNotes.length === 0}
+      onClose={onClose}
+      title="Trash"
+      rightHeaderAction={
+        <TouchableOpacity
+          onPress={handleEmptyTrash}
+          disabled={deletedNotes.length === 0}
+        >
+          <Text
+            style={[
+              styles.emptyTrashBtn,
+              deletedNotes.length === 0 && { opacity: 0.5 },
+            ]}
           >
-            <Text
-              style={[
-                styles.emptyTrashBtn,
-                deletedNotes.length === 0 && { opacity: 0.5 },
-              ]}
-            >
-              Empty
-            </Text>
-          </TouchableOpacity>
-        </View>
+            Empty
+          </Text>
+        </TouchableOpacity>
+      }
+    >
+      <NoteList
+        data={deletedNotes}
+        onNotePress={handleAction}
+        onNoteActionPress={handleAction}
+        isTrash
+        contentContainerStyle={styles.listContent}
+      />
 
-        <FlatList
-          data={deletedNotes}
-          keyExtractor={(item) => item.id.toString()}
-          renderItem={({ item }) => (
-            <NoteCard
-              item={item}
-              onPress={handleAction}
-              onActionPress={handleAction}
-              isArchived
-            />
-          )}
-          contentContainerStyle={styles.listContent}
-          ListEmptyComponent={<EmptyState isTrash />}
-        />
-
-        <ActionMenuModal
-          visible={menuVisible}
-          onClose={() => setMenuVisible(false)}
-          menuItems={menuItems}
-        />
-      </SafeAreaView>
-    </Modal>
+      <ActionMenuModal
+        visible={menuVisible}
+        onClose={() => setMenuVisible(false)}
+        menuItems={menuItems}
+      />
+    </ModalScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F8F9FA",
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingVertical: 15,
-  },
-  backBtn: {
-    padding: 4,
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontFamily: "Inter-Bold",
-    color: "#1A1A1A",
-  },
   emptyTrashBtn: {
     fontSize: 16,
     fontFamily: "Inter-SemiBold",
     color: "#FF3B30",
   },
   listContent: {
-    padding: 20,
+    padding: 10,
   },
 });

@@ -2,7 +2,6 @@ import { useFocusEffect } from "@react-navigation/native";
 import { Archive, Pin, PinOff, Plus, Trash2 } from "lucide-react-native";
 import React, { useCallback, useRef, useState } from "react";
 import {
-  FlatList,
   StatusBar,
   StyleSheet,
   Text,
@@ -13,9 +12,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ActionMenuModal, MenuItem } from "../components/ActionMenuModal";
 import { ConfirmDeleteModal } from "../components/ConfirmDeleteModal";
-import { EmptyState } from "../components/EmptyState";
-import { NoteCard } from "../components/NoteCard";
 import { NoteEditorModal } from "../components/NoteEditorModal";
+import { NoteList } from "../components/NoteList";
 import { SearchBar } from "../components/SearchBar";
 import { useTheme } from "../context/ThemeContext";
 import { Note } from "../db/database";
@@ -220,40 +218,14 @@ export function NotesScreen() {
         <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
       </View>
 
-      {filteredNotes.length === 0 ? (
-        <View style={{ flex: 1, justifyContent: "center" }}>
-          <EmptyState searchQuery={searchQuery} />
-        </View>
-      ) : (
-        <View style={{ flex: 1 }}>
-          <FlatList
-            data={(layout === "grid" ? [1] : filteredNotes) as any}
-            keyExtractor={(item, index) =>
-              layout === "grid" ? "masonry-root" : (item as any).id.toString()
-            }
-            renderItem={({ item }) =>
-              layout === "grid" ? (
-                <View style={styles.masonryContainer}>
-                  <View style={styles.column}>
-                    {leftColumn.map((note) => (
-                      <NoteCard key={note.id} item={note} onPress={openModal} />
-                    ))}
-                  </View>
-                  <View style={styles.column}>
-                    {rightColumn.map((note) => (
-                      <NoteCard key={note.id} item={note} onPress={openModal} />
-                    ))}
-                  </View>
-                </View>
-              ) : (
-                <NoteCard item={item} onPress={openModal} />
-              )
-            }
-            contentContainerStyle={styles.listContent}
-            showsVerticalScrollIndicator={false}
-          />
-        </View>
-      )}
+      <View style={{ flex: 1 }}>
+        <NoteList
+          data={filteredNotes}
+          onNotePress={openModal}
+          searchQuery={searchQuery}
+          layout={layout}
+        />
+      </View>
 
       <TouchableOpacity
         style={[styles.fab, isDark && { backgroundColor: "#FFFFFF" }]}
@@ -309,18 +281,6 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontFamily: "Inter-Bold",
     color: "#1A1A1A",
-  },
-  listContent: {
-    padding: 10,
-    paddingBottom: 100,
-  },
-  masonryContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  column: {
-    flex: 1,
-    marginHorizontal: 6,
   },
   fab: {
     position: "absolute",
