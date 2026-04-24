@@ -1,106 +1,14 @@
-import {
-  Archive,
-  Check,
-  ChevronRight,
-  LayoutGrid,
-  List,
-  Moon,
-} from "lucide-react-native";
+import { Archive, LayoutGrid, List, Moon } from "lucide-react-native";
 import React, { useState } from "react";
-import {
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { SettingItem } from "../components/SettingItem";
 import { useTheme } from "../context/ThemeContext";
 import { ArchivedNotesScreen } from "./ArchivedNotesScreen";
 
 export function SettingsScreen() {
-  const { isDark, toggleTheme, layout, setLayout } = useTheme();
+  const { isDark, layout, setLayout } = useTheme();
   const [archiveVisible, setArchiveVisible] = useState(false);
-
-  const SettingItem = ({
-    icon: Icon,
-    title,
-    value,
-    type = "link",
-    onPress,
-    isActive,
-  }: any) => (
-    <TouchableOpacity
-      style={[styles.item, isDark && { borderBottomColor: "#3A3A3C" }]}
-      activeOpacity={0.7}
-      onPress={onPress}
-      disabled={type === "switch"}
-    >
-      <View style={styles.itemLeft}>
-        <View
-          style={[
-            styles.iconContainer,
-            { backgroundColor: isDark ? "#3A3A3C" : "#F2F2F7" },
-            isActive && { backgroundColor: isDark ? "#FFFFFF" : "#1A1A1A" },
-          ]}
-        >
-          <Icon
-            size={20}
-            color={
-              isActive
-                ? isDark
-                  ? "#000000"
-                  : "#FFFFFF"
-                : isDark
-                  ? "#FFFFFF"
-                  : "#1A1A1A"
-            }
-          />
-        </View>
-        <Text
-          style={[
-            styles.itemTitle,
-            isDark && { color: "#FFFFFF" },
-            isActive && { fontFamily: "Inter-SemiBold" },
-          ]}
-        >
-          {title}
-        </Text>
-      </View>
-      {type === "switch" ? (
-        <Switch
-          value={isDark}
-          onValueChange={toggleTheme}
-          trackColor={{
-            false: "#D1D1D6",
-            true: isDark ? "#FFFFFF" : "#1A1A1A",
-          }}
-          thumbColor={isDark ? "#E5E5EA" : "#FFFFFF"}
-          ios_backgroundColor="#D1D1D6"
-        />
-      ) : type === "check" ? (
-        <View style={styles.itemRight}>
-          {isActive && (
-            <Check
-              size={20}
-              color={isDark ? "#FFFFFF" : "#1A1A1A"}
-              strokeWidth={3}
-            />
-          )}
-        </View>
-      ) : (
-        <View style={styles.itemRight}>
-          {value && (
-            <Text style={[styles.itemValue, isDark && { color: "#8E8E93" }]}>
-              {value}
-            </Text>
-          )}
-          <ChevronRight size={18} color="#C7C7CC" />
-        </View>
-      )}
-    </TouchableOpacity>
-  );
 
   return (
     <SafeAreaView
@@ -217,44 +125,6 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     borderWidth: 1,
     borderColor: "rgba(0,0,0,0.03)",
-  },
-  item: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: 16,
-  },
-  itemLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  iconContainer: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 12,
-  },
-  itemTitle: {
-    fontSize: 16,
-    fontFamily: "Inter-Medium",
-    color: "#1A1A1A",
-  },
-  itemRight: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  itemValue: {
-    fontSize: 16,
-    fontFamily: "Inter-Regular",
-    color: "#8E8E93",
-    marginRight: 8,
-  },
-  activeDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
   },
   divider: {
     height: StyleSheet.hairlineWidth,
