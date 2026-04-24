@@ -8,6 +8,7 @@ export interface Note {
   content: string;
   is_pinned: number;
   is_archived: number;
+  tags?: string;
   updated_at: string;
 }
 
@@ -20,6 +21,7 @@ export async function migrateDbIfNeeded(db: SQLite.SQLiteDatabase) {
       content TEXT NOT NULL,
       is_pinned INTEGER DEFAULT 0,
       is_archived INTEGER DEFAULT 0,
+      tags TEXT DEFAULT '',
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
   `);
@@ -40,5 +42,10 @@ export async function migrateDbIfNeeded(db: SQLite.SQLiteDatabase) {
     await db.execAsync(
       "ALTER TABLE notes ADD COLUMN is_archived INTEGER DEFAULT 0;",
     );
+  }
+
+  const hasTags = tableInfo.some((column) => column.name === "tags");
+  if (!hasTags) {
+    await db.execAsync("ALTER TABLE notes ADD COLUMN tags TEXT DEFAULT '';");
   }
 }

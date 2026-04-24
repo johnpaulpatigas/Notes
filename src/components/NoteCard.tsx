@@ -51,6 +51,28 @@ export const NoteCard = ({
             isDark={isDark}
             numberOfLines={2}
           />
+          {item.tags ? (
+            <View style={styles.tagContainer}>
+              {item.tags
+                .split(",")
+                .filter((tag) => tag.trim().length > 0)
+                .map((tag, index) => (
+                  <View
+                    key={index}
+                    style={[
+                      styles.tagPill,
+                      isDark && { backgroundColor: "#2C2C2E" },
+                    ]}
+                  >
+                    <Text
+                      style={[styles.tagText, isDark && { color: "#8E8E93" }]}
+                    >
+                      {tag.trim()}
+                    </Text>
+                  </View>
+                ))}
+            </View>
+          ) : null}
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => onActionPress?.(item)}
@@ -95,6 +117,28 @@ export const NoteCard = ({
           isDark={isDark}
           numberOfLines={8}
         />
+        {item.tags ? (
+          <View style={styles.tagContainer}>
+            {item.tags
+              .split(",")
+              .filter((tag) => tag.trim().length > 0)
+              .map((tag, index) => (
+                <View
+                  key={index}
+                  style={[
+                    styles.tagPill,
+                    isDark && { backgroundColor: "#2C2C2E" },
+                  ]}
+                >
+                  <Text
+                    style={[styles.tagText, isDark && { color: "#8E8E93" }]}
+                  >
+                    {tag.trim()}
+                  </Text>
+                </View>
+              ))}
+          </View>
+        ) : null}
       </View>
       <View
         style={[styles.noteFooter, isDark && { borderTopColor: "#3A3A3C" }]}
@@ -197,5 +241,23 @@ const styles = StyleSheet.create({
   },
   moreBtn: {
     padding: 8,
+  },
+  tagContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    marginTop: 8,
+  },
+  tagPill: {
+    backgroundColor: "#F2F2F7",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+    marginRight: 6,
+    marginBottom: 4,
+  },
+  tagText: {
+    fontSize: 10,
+    fontFamily: "Inter-SemiBold",
+    color: "#8E8E93",
   },
 });

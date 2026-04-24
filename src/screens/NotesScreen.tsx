@@ -32,6 +32,7 @@ export function NotesScreen() {
   const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
   const [selectedNotePinned, setSelectedNotePinned] = useState(false);
   const [selectedNoteArchived, setSelectedNoteArchived] = useState(false);
+  const [tags, setTags] = useState("");
   const [selection, setSelection] = useState({ start: 0, end: 0 });
   const contentInputRef = useRef<TextInput>(null);
 
@@ -113,9 +114,9 @@ export function NotesScreen() {
   const handleSave = () => {
     if (title.trim() || content.trim()) {
       if (selectedNoteId !== null) {
-        updateNote(selectedNoteId, title, content);
+        updateNote(selectedNoteId, title, content, tags);
       } else {
-        addNote(title, content);
+        addNote(title, content, tags);
       }
       closeModal();
     }
@@ -150,12 +151,14 @@ export function NotesScreen() {
       setSelectedNoteId(note.id);
       setTitle(note.title);
       setContent(note.content);
+      setTags(note.tags || "");
       setSelectedNotePinned(!!note.is_pinned);
       setSelectedNoteArchived(!!note.is_archived);
     } else {
       setSelectedNoteId(null);
       setTitle("");
       setContent("");
+      setTags("");
       setSelectedNotePinned(false);
       setSelectedNoteArchived(false);
     }
@@ -167,6 +170,7 @@ export function NotesScreen() {
     setSelectedNoteId(null);
     setTitle("");
     setContent("");
+    setTags("");
     setSelectedNotePinned(false);
     setSelectedNoteArchived(false);
   };
@@ -174,7 +178,8 @@ export function NotesScreen() {
   const filteredNotes = notes.filter(
     (note) =>
       note.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      note.content.toLowerCase().includes(searchQuery.toLowerCase()),
+      note.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      note.tags?.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const leftColumn = filteredNotes.filter((_, i) => i % 2 === 0);
@@ -266,6 +271,8 @@ export function NotesScreen() {
         setTitle={setTitle}
         content={content}
         setContent={setContent}
+        tags={tags}
+        setTags={setTags}
         selectedNoteId={selectedNoteId}
         onMorePress={() => setMenuVisible(true)}
         selection={selection}

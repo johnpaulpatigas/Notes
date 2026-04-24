@@ -20,11 +20,11 @@ export function useNotes() {
     [db, isShowingArchived],
   );
 
-  const addNote = async (title: string, content: string) => {
-    await db.runAsync("INSERT INTO notes (title, content) VALUES (?, ?)", [
-      title,
-      content,
-    ]);
+  const addNote = async (title: string, content: string, tags: string = "") => {
+    await db.runAsync(
+      "INSERT INTO notes (title, content, tags) VALUES (?, ?, ?)",
+      [title, content, tags],
+    );
     await fetchNotes(false);
   };
 
@@ -44,10 +44,15 @@ export function useNotes() {
     await fetchNotes();
   };
 
-  const updateNote = async (id: number, title: string, content: string) => {
+  const updateNote = async (
+    id: number,
+    title: string,
+    content: string,
+    tags: string = "",
+  ) => {
     await db.runAsync(
-      "UPDATE notes SET title = ?, content = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
-      [title, content, id],
+      "UPDATE notes SET title = ?, content = ?, tags = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+      [title, content, tags, id],
     );
     await fetchNotes();
   };

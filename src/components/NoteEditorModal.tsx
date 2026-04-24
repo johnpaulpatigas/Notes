@@ -30,6 +30,8 @@ interface NoteEditorModalProps {
   setTitle: (text: string) => void;
   content: string;
   setContent: (text: string) => void;
+  tags: string;
+  setTags: (text: string) => void;
   selectedNoteId: number | null;
   onMorePress: () => void;
   selection: { start: number; end: number };
@@ -46,6 +48,8 @@ export const NoteEditorModal = ({
   setTitle,
   content,
   setContent,
+  tags,
+  setTags,
   selectedNoteId,
   onMorePress,
   selection,
@@ -108,10 +112,7 @@ export const NoteEditorModal = ({
           </View>
         </View>
 
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-          style={{ flex: 1 }}
-        >
+        <View style={{ flex: 1 }}>
           <TextInput
             placeholder="Title"
             placeholderTextColor={isDark ? "#48484A" : "#999"}
@@ -119,6 +120,14 @@ export const NoteEditorModal = ({
             value={title}
             onChangeText={setTitle}
             autoFocus
+          />
+
+          <TextInput
+            placeholder="Tags (comma separated)"
+            placeholderTextColor={isDark ? "#48484A" : "#999"}
+            style={[styles.tagsInput, isDark && { color: "#8E8E93" }]}
+            value={tags}
+            onChangeText={setTags}
           />
 
           <TextInput
@@ -132,15 +141,18 @@ export const NoteEditorModal = ({
             onSelectionChange={(e) => setSelection(e.nativeEvent.selection)}
             textAlignVertical="top"
           />
+        </View>
 
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
+        >
           <View
             style={[
               styles.toolbar,
               isDark && {
                 backgroundColor: "#2C2C2E",
                 borderTopColor: "#3A3A3C",
-                borderBottomWidth: 0,
-                borderTopWidth: 1,
               },
             ]}
           >
@@ -239,6 +251,13 @@ const styles = StyleSheet.create({
     marginTop: 20,
     marginBottom: 10,
   },
+  tagsInput: {
+    fontSize: 14,
+    fontFamily: "Inter-Medium",
+    color: "#8E8E93",
+    paddingHorizontal: 20,
+    marginBottom: 15,
+  },
   contentInput: {
     fontSize: 17,
     fontFamily: "Inter-Regular",
@@ -252,8 +271,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#F8F9FA",
     paddingHorizontal: 15,
     paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F1F3F5",
+    borderTopWidth: 1,
+    borderTopColor: "#F1F3F5",
     alignItems: "center",
   },
   toolbarBtn: {
