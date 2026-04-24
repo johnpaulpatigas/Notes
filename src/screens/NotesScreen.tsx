@@ -1,11 +1,13 @@
 import { useFocusEffect } from "@react-navigation/native";
 import {
   Archive,
+  CircleX,
   MoreVertical,
   NotebookPen,
   Pin,
   PinOff,
   Plus,
+  Search,
   Trash2,
   X,
 } from "lucide-react-native";
@@ -32,6 +34,7 @@ export function NotesScreen() {
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
   const [selectedNotePinned, setSelectedNotePinned] = useState(false);
   const [selectedNoteArchived, setSelectedNoteArchived] = useState(false);
@@ -116,19 +119,43 @@ export function NotesScreen() {
     setSelectedNoteArchived(false);
   };
 
+  const filteredNotes = notes.filter(
+    (note) =>
+      note.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      note.content.toLowerCase().includes(searchQuery.toLowerCase()),
+  );
+
   const renderEmptyState = () => (
     <View style={styles.emptyContainer}>
-      <NotebookPen
-        size={64}
-        color={isDark ? "#3A3A3C" : "#ccc"}
-        strokeWidth={1.5}
-      />
-      <Text style={[styles.emptyText, isDark && { color: "#8E8E93" }]}>
-        No notes yet
-      </Text>
-      <Text style={[styles.emptySubtext, isDark && { color: "#48484A" }]}>
-        Tap the + button to create your first note.
-      </Text>
+      {searchQuery ? (
+        <>
+          <Search
+            size={64}
+            color={isDark ? "#3A3A3C" : "#ccc"}
+            strokeWidth={1.5}
+          />
+          <Text style={[styles.emptyText, isDark && { color: "#8E8E93" }]}>
+            No results found
+          </Text>
+          <Text style={[styles.emptySubtext, isDark && { color: "#48484A" }]}>
+            Try searching for something else.
+          </Text>
+        </>
+      ) : (
+        <>
+          <NotebookPen
+            size={64}
+            color={isDark ? "#3A3A3C" : "#ccc"}
+            strokeWidth={1.5}
+          />
+          <Text style={[styles.emptyText, isDark && { color: "#8E8E93" }]}>
+            No notes yet
+          </Text>
+          <Text style={[styles.emptySubtext, isDark && { color: "#48484A" }]}>
+            Tap the + button to create your first note.
+          </Text>
+        </>
+      )}
     </View>
   );
 
@@ -180,8 +207,8 @@ export function NotesScreen() {
     </TouchableOpacity>
   );
 
-  const leftColumn = notes.filter((_, i) => i % 2 === 0);
-  const rightColumn = notes.filter((_, i) => i % 2 !== 0);
+  const leftColumn = filteredNotes.filter((_, i) => i % 2 === 0);
+  const rightColumn = filteredNotes.filter((_, i) => i % 2 !== 0);
 
   return (
     <SafeAreaView
@@ -192,19 +219,46 @@ export function NotesScreen() {
         <Text style={[styles.headerTitle, isDark && { color: "#FFFFFF" }]}>
           My Notes
         </Text>
-        <Text style={[styles.headerSubtitle, isDark && { color: "#8E8E93" }]}>
-          {notes.length} notes
-        </Text>
+        <View style={styles.searchContainer}>
+          <View
+            style={[
+              styles.searchBar,
+              isDark && { backgroundColor: "#1C1C1E", borderColor: "#3A3A3C" },
+            ]}
+          >
+            <Search
+              size={18}
+              color={isDark ? "#8E8E93" : "#6C757D"}
+              style={styles.searchIcon}
+            />
+            <TextInput
+              placeholder="Search notes..."
+              placeholderTextColor={isDark ? "#48484A" : "#adb5bd"}
+              style={[styles.searchInput, isDark && { color: "#FFFFFF" }]}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+            />
+            {searchQuery ? (
+              <TouchableOpacity onPress={() => setSearchQuery("")}>
+                <CircleX
+                  size={18}
+                  color={isDark ? "#8E8E93" : "#6C757D"}
+                  style={styles.clearIcon}
+                />
+              </TouchableOpacity>
+            ) : null}
+          </View>
+        </View>
       </View>
 
-      {notes.length === 0 ? (
+      {filteredNotes.length === 0 ? (
         <View style={{ flex: 1, justifyContent: "center" }}>
           {renderEmptyState()}
         </View>
       ) : (
         <View style={{ flex: 1 }}>
           <FlatList
-            data={(layout === "grid" ? [1] : notes) as any}
+            data={(layout === "grid" ? [1] : filteredNotes) as any}
             keyExtractor={(item, index) =>
               layout === "grid" ? "masonry-root" : (item as any).id.toString()
             }
@@ -471,6 +525,32 @@ const styles = StyleSheet.create({
     fontFamily: "Inter-Medium",
     color: "#6C757D",
     marginTop: 2,
+  },
+  searchContainer: {
+    marginTop: 15,
+  },
+  searchBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.05)",
+  },
+  searchIcon: {
+    marginRight: 8,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 16,
+    fontFamily: "Inter-Regular",
+    color: "#1A1A1A",
+    paddingVertical: Platform.OS === "ios" ? 4 : 0,
+  },
+  clearIcon: {
+    marginLeft: 8,
   },
   listContent: {
     padding: 10,
