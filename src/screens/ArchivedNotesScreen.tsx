@@ -89,7 +89,7 @@ export function ArchivedNotesScreen({
             <ArrowLeft size={24} color={isDark ? "#FFFFFF" : "#1A1A1A"} />
           </TouchableOpacity>
           <Text style={[styles.headerTitle, isDark && { color: "#FFFFFF" }]}>
-            Archived Notes
+            Archive
           </Text>
           <View style={{ width: 40 }} />
         </View>

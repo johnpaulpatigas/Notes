@@ -1,14 +1,16 @@
-import { Archive, LayoutGrid, List, Moon } from "lucide-react-native";
+import { Archive, LayoutGrid, List, Moon, Trash2 } from "lucide-react-native";
 import React, { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SettingItem } from "../components/SettingItem";
 import { useTheme } from "../context/ThemeContext";
 import { ArchivedNotesScreen } from "./ArchivedNotesScreen";
+import { TrashScreen } from "./TrashScreen";
 
 export function SettingsScreen() {
   const { isDark, layout, setLayout } = useTheme();
   const [archiveVisible, setArchiveVisible] = useState(false);
+  const [trashVisible, setTrashVisible] = useState(false);
 
   return (
     <SafeAreaView
@@ -42,8 +44,16 @@ export function SettingsScreen() {
           >
             <SettingItem
               icon={Archive}
-              title="Archived Notes"
+              title="Archive"
               onPress={() => setArchiveVisible(true)}
+            />
+            <View
+              style={[styles.divider, isDark && { backgroundColor: "#3A3A3C" }]}
+            />
+            <SettingItem
+              icon={Trash2}
+              title="Trash"
+              onPress={() => setTrashVisible(true)}
             />
           </View>
         </View>
@@ -51,6 +61,11 @@ export function SettingsScreen() {
         <ArchivedNotesScreen
           visible={archiveVisible}
           onClose={() => setArchiveVisible(false)}
+        />
+
+        <TrashScreen
+          visible={trashVisible}
+          onClose={() => setTrashVisible(false)}
         />
 
         <View style={styles.section}>

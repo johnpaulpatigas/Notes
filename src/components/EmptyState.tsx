@@ -6,19 +6,35 @@ import { useTheme } from "../context/ThemeContext";
 interface EmptyStateProps {
   searchQuery?: string;
   isArchived?: boolean;
+  isTrash?: boolean;
 }
 
-export const EmptyState = ({ searchQuery, isArchived }: EmptyStateProps) => {
+export const EmptyState = ({
+  searchQuery,
+  isArchived,
+  isTrash,
+}: EmptyStateProps) => {
   const { isDark } = useTheme();
 
-  if (isArchived && !searchQuery) {
-    return (
-      <View style={styles.emptyContainer}>
-        <Text style={[styles.emptyText, isDark && { color: "#48484A" }]}>
-          No archived notes
-        </Text>
-      </View>
-    );
+  if (!searchQuery) {
+    if (isArchived) {
+      return (
+        <View style={styles.emptyContainer}>
+          <Text style={[styles.emptyText, isDark && { color: "#48484A" }]}>
+            No archived notes
+          </Text>
+        </View>
+      );
+    }
+    if (isTrash) {
+      return (
+        <View style={styles.emptyContainer}>
+          <Text style={[styles.emptyText, isDark && { color: "#48484A" }]}>
+            No notes in trash
+          </Text>
+        </View>
+      );
+    }
   }
 
   return (
