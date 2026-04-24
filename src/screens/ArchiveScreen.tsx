@@ -6,7 +6,8 @@ import { ConfirmDeleteModal } from "../components/ConfirmDeleteModal";
 import { ModalScreenLayout } from "../components/ModalScreenLayout";
 import { NoteList } from "../components/NoteList";
 import { Note } from "../db/database";
-import { useNotes } from "../hooks/useNotes";
+import { useNoteActions } from "../hooks/useNoteActions";
+import { useNotesData } from "../hooks/useNotesData";
 
 interface ArchiveScreenProps {
   visible: boolean;
@@ -14,7 +15,10 @@ interface ArchiveScreenProps {
 }
 
 export function ArchiveScreen({ visible, onClose }: ArchiveScreenProps) {
-  const { notes, toggleArchive, deleteNote, fetchNotes } = useNotes();
+  const { notes, fetchNotes } = useNotesData();
+  const { toggleArchive, deleteNote } = useNoteActions({
+    onSuccess: () => fetchNotes(true),
+  });
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [menuVisible, setMenuVisible] = useState(false);
   const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
@@ -22,8 +26,6 @@ export function ArchiveScreen({ visible, onClose }: ArchiveScreenProps) {
   useEffect(() => {
     if (visible) {
       fetchNotes(true);
-    } else {
-      fetchNotes(false);
     }
   }, [visible, fetchNotes]);
 

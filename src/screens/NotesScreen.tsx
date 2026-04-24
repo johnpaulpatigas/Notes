@@ -17,7 +17,8 @@ import { NoteList } from "../components/NoteList";
 import { SearchBar } from "../components/SearchBar";
 import { useTheme } from "../context/ThemeContext";
 import { Note } from "../db/database";
-import { useNotes } from "../hooks/useNotes";
+import { useNoteActions } from "../hooks/useNoteActions";
+import { useNotesData } from "../hooks/useNotesData";
 
 export function NotesScreen() {
   const { isDark, layout } = useTheme();
@@ -34,15 +35,11 @@ export function NotesScreen() {
   const [selection, setSelection] = useState({ start: 0, end: 0 });
   const contentInputRef = useRef<TextInput>(null);
 
-  const {
-    notes,
-    addNote,
-    updateNote,
-    deleteNote,
-    togglePin,
-    toggleArchive,
-    fetchNotes,
-  } = useNotes();
+  const { notes, fetchNotes } = useNotesData();
+  const { addNote, updateNote, deleteNote, togglePin, toggleArchive } =
+    useNoteActions({
+      onSuccess: () => fetchNotes(false),
+    });
 
   const applyFormatting = (prefix: string, suffix: string = prefix) => {
     const selectedText = content.substring(selection.start, selection.end);

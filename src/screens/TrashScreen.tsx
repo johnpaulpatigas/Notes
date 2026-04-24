@@ -4,8 +4,10 @@ import { Alert, StyleSheet, Text, TouchableOpacity } from "react-native";
 import { ActionMenuModal, MenuItem } from "../components/ActionMenuModal";
 import { ModalScreenLayout } from "../components/ModalScreenLayout";
 import { NoteList } from "../components/NoteList";
+import { useTheme } from "../context/ThemeContext";
 import { Note } from "../db/database";
-import { useNotes } from "../hooks/useNotes";
+import { useNoteActions } from "../hooks/useNoteActions";
+import { useTrashData } from "../hooks/useTrashData";
 
 interface TrashScreenProps {
   visible: boolean;
@@ -13,13 +15,11 @@ interface TrashScreenProps {
 }
 
 export function TrashScreen({ visible, onClose }: TrashScreenProps) {
-  const {
-    deletedNotes,
-    fetchDeletedNotes,
-    restoreNote,
-    permanentlyDeleteNote,
-    emptyTrash,
-  } = useNotes();
+  const { isDark } = useTheme();
+  const { deletedNotes, fetchDeletedNotes } = useTrashData();
+  const { restoreNote, permanentlyDeleteNote, emptyTrash } = useNoteActions({
+    onSuccess: fetchDeletedNotes,
+  });
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [menuVisible, setMenuVisible] = useState(false);
 
