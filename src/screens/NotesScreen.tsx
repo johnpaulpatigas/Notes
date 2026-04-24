@@ -1,7 +1,13 @@
 import { useFocusEffect } from "@react-navigation/native";
 import {
   Archive,
+  Bold,
   CircleX,
+  Heading1,
+  Heading2,
+  Italic,
+  List,
+  ListOrdered,
   MoreVertical,
   NotebookPen,
   Pin,
@@ -11,9 +17,10 @@ import {
   Trash2,
   X,
 } from "lucide-react-native";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import {
   FlatList,
+  KeyboardAvoidingView,
   Modal,
   Platform,
   StatusBar,
@@ -24,6 +31,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { MarkdownText } from "../components/MarkdownText";
 import { useTheme } from "../context/ThemeContext";
 import { useNotes } from "../hooks/useNotes";
 
@@ -38,6 +46,9 @@ export function NotesScreen() {
   const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
   const [selectedNotePinned, setSelectedNotePinned] = useState(false);
   const [selectedNoteArchived, setSelectedNoteArchived] = useState(false);
+  const [selection, setSelection] = useState({ start: 0, end: 0 });
+  const contentInputRef = useRef<TextInput>(null);
+
   const {
     notes,
     addNote,
@@ -47,6 +58,65 @@ export function NotesScreen() {
     toggleArchive,
     fetchNotes,
   } = useNotes();
+
+  const applyFormatting = (prefix: string, suffix: string = prefix) => {
+    const selectedText = content.substring(selection.start, selection.end);
+    const beforeText = content.substring(0, selection.start);
+    const afterText = content.substring(selection.end);
+
+    let newContent = "";
+
+    if (
+      prefix === "- " ||
+      prefix === "1. " ||
+      prefix === "# " ||
+      prefix === "## "
+    ) {
+      const lines = content.split("\n");
+      let currentPos = 0;
+      let targetLineIndex = -1;
+
+      for (let i = 0; i < lines.length; i++) {
+        const lineStart = currentPos;
+        const lineEnd = currentPos + lines[i].length;
+        if (selection.start >= lineStart && selection.start <= lineEnd) {
+          targetLineIndex = i;
+          break;
+        }
+        currentPos += lines[i].length + 1;
+      }
+
+      if (targetLineIndex !== -1) {
+        if (lines[targetLineIndex].startsWith(prefix)) {
+          lines[targetLineIndex] = lines[targetLineIndex].substring(
+            prefix.length,
+          );
+        } else {
+          lines[targetLineIndex] = prefix + lines[targetLineIndex];
+        }
+        newContent = lines.join("\n");
+      }
+    } else {
+      const isFormatted =
+        beforeText.endsWith(prefix) && afterText.startsWith(suffix);
+
+      if (isFormatted) {
+        newContent =
+          beforeText.substring(0, beforeText.length - prefix.length) +
+          selectedText +
+          afterText.substring(suffix.length);
+      } else {
+        newContent = beforeText + prefix + selectedText + suffix + afterText;
+      }
+    }
+
+    if (newContent) {
+      setContent(newContent);
+      setTimeout(() => {
+        contentInputRef.current?.focus();
+      }, 50);
+    }
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -187,12 +257,12 @@ export function NotesScreen() {
             />
           ) : null}
         </View>
-        <Text
+        <MarkdownText
+          text={item.content}
           style={[styles.noteContent, isDark && { color: "#E5E5EA" }]}
+          isDark={isDark}
           numberOfLines={8}
-        >
-          {item.content || "No content"}
-        </Text>
+        />
       </View>
       <View
         style={[styles.noteFooter, isDark && { borderTopColor: "#3A3A3C" }]}
@@ -348,23 +418,80 @@ export function NotesScreen() {
             </View>
           </View>
 
-          <TextInput
-            placeholder="Title"
-            placeholderTextColor={isDark ? "#48484A" : "#999"}
-            style={[styles.titleInput, isDark && { color: "#FFFFFF" }]}
-            value={title}
-            onChangeText={setTitle}
-            autoFocus
-          />
-          <TextInput
-            placeholder="Start typing your thoughts..."
-            placeholderTextColor={isDark ? "#3A3A3C" : "#BBB"}
-            style={[styles.contentInput, isDark && { color: "#E5E5EA" }]}
-            multiline
-            value={content}
-            onChangeText={setContent}
-            textAlignVertical="top"
-          />
+          <KeyboardAvoidingView
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            style={{ flex: 1 }}
+          >
+            <TextInput
+              placeholder="Title"
+              placeholderTextColor={isDark ? "#48484A" : "#999"}
+              style={[styles.titleInput, isDark && { color: "#FFFFFF" }]}
+              value={title}
+              onChangeText={setTitle}
+              autoFocus
+            />
+
+            <TextInput
+              ref={contentInputRef}
+              placeholder="Start typing your thoughts..."
+              placeholderTextColor={isDark ? "#3A3A3C" : "#BBB"}
+              style={[styles.contentInput, isDark && { color: "#E5E5EA" }]}
+              multiline
+              value={content}
+              onChangeText={setContent}
+              onSelectionChange={(e) => setSelection(e.nativeEvent.selection)}
+              textAlignVertical="top"
+            />
+
+            <View
+              style={[
+                styles.toolbar,
+                isDark && {
+                  backgroundColor: "#2C2C2E",
+                  borderTopColor: "#3A3A3C",
+                  borderBottomWidth: 0,
+                  borderTopWidth: 1,
+                },
+              ]}
+            >
+              <TouchableOpacity
+                onPress={() => applyFormatting("**")}
+                style={styles.toolbarBtn}
+              >
+                <Bold size={20} color={isDark ? "#FFFFFF" : "#333"} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => applyFormatting("_")}
+                style={styles.toolbarBtn}
+              >
+                <Italic size={20} color={isDark ? "#FFFFFF" : "#333"} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => applyFormatting("# ")}
+                style={styles.toolbarBtn}
+              >
+                <Heading1 size={20} color={isDark ? "#FFFFFF" : "#333"} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => applyFormatting("## ")}
+                style={styles.toolbarBtn}
+              >
+                <Heading2 size={20} color={isDark ? "#FFFFFF" : "#333"} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => applyFormatting("- ")}
+                style={styles.toolbarBtn}
+              >
+                <List size={20} color={isDark ? "#FFFFFF" : "#333"} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => applyFormatting("1. ")}
+                style={styles.toolbarBtn}
+              >
+                <ListOrdered size={20} color={isDark ? "#FFFFFF" : "#333"} />
+              </TouchableOpacity>
+            </View>
+          </KeyboardAvoidingView>
 
           <Modal
             visible={menuVisible}
@@ -788,5 +915,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     flex: 1,
     lineHeight: 26,
+  },
+  toolbar: {
+    flexDirection: "row",
+    backgroundColor: "#F8F9FA",
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F1F3F5",
+    alignItems: "center",
+  },
+  toolbarBtn: {
+    padding: 8,
+    marginRight: 10,
   },
 });

@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { MarkdownText } from "../components/MarkdownText";
 import { useTheme } from "../context/ThemeContext";
 import { useNotes } from "../hooks/useNotes";
 
@@ -75,12 +76,12 @@ export function ArchivedNotesScreen({
             {item.title}
           </Text>
         ) : null}
-        <Text
+        <MarkdownText
+          text={item.content}
           style={[styles.noteText, isDark && { color: "#8E8E93" }]}
+          isDark={isDark}
           numberOfLines={2}
-        >
-          {item.content || "No content"}
-        </Text>
+        />
       </View>
       <TouchableOpacity
         onPress={() => handleAction(item)}
