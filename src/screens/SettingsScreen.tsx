@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SettingItem } from "../components/SettingItem";
 import { useTheme } from "../context/ThemeContext";
-import { ArchivedNotesScreen } from "./ArchivedNotesScreen";
+import { ArchiveScreen } from "./ArchiveScreen";
 import { TrashScreen } from "./TrashScreen";
 
 export function SettingsScreen() {
@@ -58,7 +58,7 @@ export function SettingsScreen() {
           </View>
         </View>
 
-        <ArchivedNotesScreen
+        <ArchiveScreen
           visible={archiveVisible}
           onClose={() => setArchiveVisible(false)}
         />

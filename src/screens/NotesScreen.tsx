@@ -194,7 +194,7 @@ export function NotesScreen() {
         ]
       : []),
     {
-      label: selectedNoteArchived ? "Unarchive Note" : "Archive Note",
+      label: selectedNoteArchived ? "Restore from Archive" : "Archive",
       icon: Archive,
       onPress: handleToggleArchive,
     },

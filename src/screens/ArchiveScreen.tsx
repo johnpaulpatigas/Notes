@@ -8,15 +8,12 @@ import { NoteList } from "../components/NoteList";
 import { Note } from "../db/database";
 import { useNotes } from "../hooks/useNotes";
 
-interface ArchivedNotesScreenProps {
+interface ArchiveScreenProps {
   visible: boolean;
   onClose: () => void;
 }
 
-export function ArchivedNotesScreen({
-  visible,
-  onClose,
-}: ArchivedNotesScreenProps) {
+export function ArchiveScreen({ visible, onClose }: ArchiveScreenProps) {
   const { notes, toggleArchive, deleteNote, fetchNotes } = useNotes();
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [menuVisible, setMenuVisible] = useState(false);
@@ -53,7 +50,7 @@ export function ArchivedNotesScreen({
 
   const menuItems: MenuItem[] = [
     {
-      label: "Unarchive Note",
+      label: "Restore from Archive",
       icon: Undo,
       onPress: handleUnarchive,
     },
@@ -85,7 +82,7 @@ export function ArchivedNotesScreen({
         visible={deleteConfirmVisible}
         onClose={() => setDeleteConfirmVisible(false)}
         onConfirm={confirmDelete}
-        title="Are you sure you want to delete this archived note?"
+        title="Are you sure you want to delete this note from the archive?"
       />
     </ModalScreenLayout>
   );

@@ -21,7 +21,7 @@ export const EmptyState = ({
       return (
         <View style={styles.emptyContainer}>
           <Text style={[styles.emptyText, isDark && { color: "#48484A" }]}>
-            No archived notes
+            Archive is empty
           </Text>
         </View>
       );
@@ -30,7 +30,7 @@ export const EmptyState = ({
       return (
         <View style={styles.emptyContainer}>
           <Text style={[styles.emptyText, isDark && { color: "#48484A" }]}>
-            No notes in trash
+            Trash is empty
           </Text>
         </View>
       );
@@ -74,9 +74,10 @@ export const EmptyState = ({
 
 const styles = StyleSheet.create({
   emptyContainer: {
+    flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 40,
+    paddingBottom: 60,
   },
   emptyText: {
     fontSize: 18,
